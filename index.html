@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Mannu! 💖</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffe3e3 0%, #ffb3c1 50%, #ff4d6d 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Audio Button styling --- */
+        #mute-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-size: 20px;
+            display: none;
+            width: 45px;
+            height: 45px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- Welcome Screen --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff4d6d, #c9184a);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            transition: opacity 1s ease-out;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #welcome-screen h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .btn-open {
+            background-color: #fff;
+            color: #ff4d6d;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-open:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.3);
+        }
+
+        /* --- Main Content Dashboard --- */
+        #main-content {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease-in;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Card panels */
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 2px solid #ffccd5;
+            text-align: center;
+        }
+
+        /* --- Slideshow Gallery --- */
+        .slider-container {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            object-fit: cover;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        /* --- Letter Section (Typewriter effect) --- */
+        .letter-card {
+            text-align: left;
+            direction: ltr;
+        }
+        
+        .letter-title {
+            color: #c9184a;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        #typewriter-text {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: #333;
+            white-space: pre-wrap;
+            min-height: 100px;
+        }
+
+        /* --- Cake Section --- */
+        .cake-emoji {
+            font-size: 4rem;
+            animation: bounce 2s infinite;
+            margin-bottom: 10px;
+        }
+
+        /* --- Floating Hearts & Sparkles --- */
+        .heart-particle {
+            position: fixed;
+            bottom: -50px;
+            pointer-events: none;
+            animation: floatUp 4s linear forwards;
+            z-index: 50;
+        }
+
+        /* --- Confetti Canvas --- */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* --- Animations --- */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-105vh) translateX(var(--randomX)) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Footer styling for final sweet wishes */
+        .footer-wishes h2 {
+            color: #c9184a;
+            font-size: 1.2rem;
+            margin: 8px 0;
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Audio Player (Uses your local renamed file) -->
+    <audio id="bg-music" src="love-salary.mp3" loop></audio>
+    <button id="mute-btn" onclick="toggleMute()">🔊</button>
+
+    <!-- Canvas for Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- 1. WELCOME SCREEN -->
+    <div id="welcome-screen">
+        <h1>Hey MANNU... 💕<br>Your Birthday Surprise is Waiting!</h1>
+        <button class="btn-open" onclick="startSurprise()">Open My Surprise 💖</button>
+    </div>
+
+    <!-- 2. MAIN WEBSITE CONTENT -->
+    <main id="main-content">
+        
+        <!-- Photo Gallery Panel -->
+        <div class="card">
+            <div class="slider-container">
+                <img src="photo1.jpg" alt="Mannat Photo 1" class="slide active">
+                <img src="photo2.jpg" alt="Mannat Photo 2" class="slide">
+                <img src="photo3.jpg" alt="Mannat Photo 3" class="slide">
+            </div>
+        </div>
+
+        <!-- The Punjabi Personal Letter Panel -->
+        <div class="card letter-card">
+            <h2 class="letter-title">🎂 Happy Birthday, MANNAT - MY LOVE 🥰❤️</h2>
+            <div id="typewriter-text"></div>
+        </div>
+
+        <!-- Birthday Cake Animation Panel -->
+        <div class="card">
+            <div class="cake-emoji">🎂</div>
+            <h3 style="color:#ff4d6d; margin-bottom:10px;">Make a Wish, Mannu! 🌬️🕯️</h3>
+            <p style="color:#666; font-size:0.9rem;">The universe is listening to you today.</p>
+        </div>
+
+        <!-- Final Glow Wishes Panel -->
+        <div class="card footer-wishes">
+            <h2>Happy Birthday Again, MANNU! 🎉❤️</h2>
+            <h2>Happy Birthday Again, MANNU! 🎂💕</h2>
+            <h2>Happy Birthday Again, MANNU! 🌹❤️</h2>
+            <h2>Happy Birthday Again, MANNU! ✨💖</h2>
+            <p style="margin-top:15px; color:#555; font-size:0.95rem; line-height:1.5;">
+                You deserve all the happiness in the world today and always.<br>
+                <strong>With lots of love ❤️</strong><br><br>
+                <span style="font-size:1.1rem; color:#ff4d6d;">LOVE YOU SOOOOO MUCH 😘🥰💗</span>
+            </p>
+        </div>
+
+    </main>
+
+    <script>
+        // The complete personal letter data
+        const birthdayLetterText = `Today isn't just another day—it's the day someone incredibly special came into this world and unknowingly made it brighter for everyone around.\n\nਜਨਮਦਿਨ ਮੁਬਾਰਕ ਮੇਰੀ ਸਭ ਤੋਂ ਪਿਆਰੀ MANNU💗\n\nਅੱਜ ਦਾ ਦਿਨ ਮੇਰੇ ਲਈ ਵੀ ਉਨ੍ਹਾਂ ਹੀ ਖਾਸ ਹੈ ਜਿੰਨਾ ਤੁਹਾਡੇ ਲਈ, ਕਿਉਂਕਿ ਅੱਜ ਉਸ ਇਨਸਾਨ ਦਾ ਜਨਮਦਿਨ ਹੈ ਜਿਸ ਨੇ ਮੇਰੀਆਂ ਹੱਸੀਆਂ ਵਿੱਚ ਰੰਗ ਭਰੇ, ਮੇਰੇ ਦਿਨਾਂ ਨੂੰ ਸੁਹਣਾ ਬਣਾਇਆ ਅਤੇ ਮੇਰੀਆਂ ਯਾਦਾਂ ਨੂੰ ਖੂਬਸੂਰਤ ਕੀਤਾ।\n\nਤੇਰੀ ਮੁਸਕਾਨ ਹਰ ਵਾਰੀ ਦਿਲ ਨੂੰ ਸਕੂਨ ਦਿੰਦੀ ਹੈ, ਤੇਰੀਆਂ ਗੱਲਾਂ ਦਿਨ ਨੂੰ ਖਾਸ ਬਣਾ ਦਿੰਦੀਆਂ ਹਨ ਅਤੇ ਤੇਰੀ ਮੌਜੂਦਗੀ ਹਰ ਪਲ ਨੂੰ ਹੋਰ ਸੋਹਣਾ ਕਰ ਦਿੰਦੀ ਹੈ।\n\nਅੱਜ ਮੈਂ ਬਸ ਇਹੀ ਦੁਆ ਕਰਦਾ ਹਾਂ ਕਿ ਤੇਰੀ ਜ਼ਿੰਦਗੀ ਖੁਸ਼ੀਆਂ, ਪਿਆਰ, ਸਫਲਤਾ ਅਤੇ ਹਾਸਿਆਂ ਨਾਲ ਹਮੇਸ਼ਾ ਭਰੀ ਰਹੇ। ਤੇਰੇ ਹਰ ਸੁਪਨੇ ਪੂਰੇ ਹੋਣ ਅਤੇ ਹਰ ਨਵਾਂ ਦਿਨ ਤੇਰੇ ਲਈ ਕੋਈ ਨਵੀਂ ਖੁਸ਼ੀ ਲੈ ਕੇ ਆਵੇ।\n\nਮੈਂ ਹਮੇਸ਼ਾ ਤੇਰੇ ਨਾਲ ਰਹਿਣਾ ਚਾਹੁੰਦਾ ਹਾਂ।🥰💗\n\nਮੇਰਾ ਹਰ ਦਿਨ ਤੇਰੇ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ ਤੇ ਤੇਰੇ ਤੇ ਹੀ ਖਤਮ ਹੁੰਦਾ ਹੈ।😘💗\n\nਤੇਰੀ ਮੁਸਕਾਨ ਮੇਰੇ ਲਈ ਸਭ ਤੋਂ ਖ਼ਾਸ ਹੈ, ਅਤੇ ਤੇਰੀ ਖੁਸ਼ੀ ਮੇਰੀ ਸਭ ਤੋਂ ਵੱਡੀ ਖ਼ੁਸ਼ੀ ਹੈ।🫠💗\n\nਮੈਂ ਤੇਰੇ ਨਾਲ ਹੀ ਵਿਆਹ ਕਰਵਾਉਣਾ ਚਾਹੁੰਦਾ ਹਾਂ, ਚਾਹੇ ਜੋ ਮਰਜ਼ੀ ਹੋ ਜਾਵੇ। ❤️\n\nਤੇ ਇੱਕ ਗੱਲ ਚੇਤੇ ਰੱਖਿਓ, ਮੇਰਾ ਪਿਆਰ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਲਈ ਹੀ ਹੈ, ਹੁਸਨ ਦੀ ਸਰਕਾਰੇ। 🥰\n\nਹੋਰ ਕਿਸੇ ਲਈ ਮੇਰੇ ਦਿਲ ਵਿੱਚ ਬਸ ਦੋਸਤੀ ਹੀ ਹੈ। 🥰😘\n\nਰੱਬ ਕਰੇ ਤੁਹਾਨੂੰ ਕਿਸੇ ਦੀ ਨਜ਼ਰ ਨਾ ਲੱਗੇ, ਮੇਰੀ ਸੋਹਣੀਏ। 🫠😘🧿❤️\n\nI love you sooooo much 😘😘😘💗`;
+
+        // 1. Fire up the layout, audio and animations when clicking Open
+        function startSurprise() {
+            // Hide welcome screen
+            const welcome = document.getElementById('welcome-screen');
+            welcome.style.opacity = '0';
+            setTimeout(() => welcome.style.display = 'none', 1000);
+
+            // Show main layout dashboard
+            const mainContent = document.getElementById('main-content');
+            mainContent.style.display = 'flex';
+            setTimeout(() => mainContent.style.opacity = '1', 50);
+
+            // Handle Audio Playback
+            const music = document.getElementById('bg-music');
+            const muteBtn = document.getElementById('mute-btn');
+            music.play().then(() => {
+                muteBtn.style.display = 'flex';
+            }).catch(err => {
+                console.log("Autoplay context restriction caught: ", err);
+                muteBtn.style.display = 'flex';
+            });
+
+            // Start system triggers
+            startPhotoGallery();
+            startTypewriter();
+            setInterval(createHeart, 300);
+            initConfetti();
+        }
+
+        // 2. Audio Control Feature
+        function toggleMute() {
+            const music = document.getElementById('bg-music');
+            const btn = document.getElementById('mute-btn');
+            if (music.paused) {
+                music.play();
+                btn.innerText = "🔊";
+            } else {
+                music.pause();
+                btn.innerText = "🔇";
+            }
+        }
+
+        // 3. Automated Slideshow Gallery Loop
+        function startPhotoGallery() {
+            const slides = document.querySelectorAll('.slide');
+            let currentSlideIndex = 0;
+
+            setInterval(() => {
+                slides[currentSlideIndex].classList.remove('active');
+                currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+                slides[currentSlideIndex].classList.add('active');
+            }, 3500); // Transitions every 3.5 seconds
+        }
+
+        // 4. Typewriter Animation Engine
+        function startTypewriter() {
+            const displayElement = document.getElementById('typewriter-text');
+            let charIndex = 0;
+
+            function typeNextChar() {
+                if (charIndex < birthdayLetterText.length) {
+                    displayElement.textContent += birthdayLetterText.charAt(charIndex);
+                    charIndex++;
+                    // Faster pace adjustment for seamless reading delivery
+                    setTimeout(typeNextChar, 45); 
+                }
+            }
+            typeNextChar();
+        }
+
+        // 5. Floating Screen Hearts System
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-particle');
+            
+            const heartSymbols = ['💖', '❤️', '💕', '💗', '🥰', '🌹'];
+            heart.innerText = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+            
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * 15 + 15 + 'px';
+            
+            const randomXShift = (Math.random() * 200 - 100) + 'px';
+            heart.style.setProperty('--randomX', randomXShift);
+            
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 4000);
+        }
+
+        // 6. Confetti Engine Setup
+        let canvas, ctx, pieces = [];
+        function initConfetti() {
+            canvas = document.getElementById('confetti-canvas');
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            for (let i = 0; i < 120; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    rotation: Math.random() * 360,
+                    color: ['#ff4d6d', '#ff758f', '#ffccd5', '#c9184a', '#ffb3c1'][Math.floor(Math.random() * 5)],
+                    speed: Math.random() * 4 + 2,
+                    width: Math.random() * 8 + 6,
+                    height: Math.random() * 12 + 8
+                });
+            }
+            updateConfetti();
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function updateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            pieces.forEach(p => {
+                p.y += p.speed;
+                p.rotation += p.speed * 0.5;
+                if (p.y > canvas.height) {
+                    p.y = -20;
+                    p.x = Math.random() * canvas.width;
+                }
+
+                ctx.save();
+                ctx.translate(p.x + p.width/2, p.y + p.height/2);
+                ctx.rotate(p.rotation * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.width/2, -p.height/2, p.width, p.height);
+                ctx.restore();
+            });
+
+            requestAnimationFrame(updateConfetti);
+        }
+    </script>
+</body>
+</html>
